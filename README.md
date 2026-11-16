@@ -20,6 +20,10 @@ On screens narrower than 768 px and touch devices up to 1024 px wide, files open
 
 The mode buttons fit their labels, with larger touch targets on touchscreens. View / Code / Edit and the BB actions menu stay in the same place at every panel width. The menu holds Save, font size, and autosave; saving status stays visible. In Edit, the formatting toolbar stays visible and wraps on narrow panels. The reading context menu retains quoting, comments, and copying references while hiding editing commands. YAML properties remain visible when leaving YAML editing. All controls support English and Russian.
 
+## Scroll position
+
+The opener remembers each file’s formatted and source scroll positions in browser storage across chat switches, unless opened to a specific line range. See [Markdown editing](docs/editor.md#how-it-works) for storage limits and restore behavior.
+
 ## Documentation
 
 - [Overview](docs/overview.md) — purpose, stack, and starting points

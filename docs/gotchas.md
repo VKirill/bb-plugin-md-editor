@@ -2,7 +2,7 @@
 title: Gotchas
 type: gotchas
 created: 2026-10-11
-updated: 2026-10-18
+updated: 2026-11-16
 status: active
 confidence: medium
 tags: [gotchas, compatibility, files]
@@ -22,9 +22,9 @@ TL;DR: Changes to BB’s tab-strip markup, file path context, or save conflict s
 
 ### Save conflicts stop the current save
 
-**Problem:** A compare-and-swap write can return `conflict`; the opener sets conflict state and exits without updating the loaded baseline (`server.ts:44-49`, `app.tsx:327-331`).
+**Problem:** A compare-and-swap write can return `conflict`; the opener sets conflict state and exits without updating the loaded baseline (`server.ts:44-49`, `app.tsx:367-371`).
 
-**Risk:** A follow-up autosave is paused while the conflict state remains active (`app.tsx:371-375`).
+**Risk:** A follow-up autosave is paused while the conflict state remains active (`app.tsx:410-414`).
 
 **Workaround:** Resolve or reload the external change before resuming edits; the UI state and conditional write path are in [file access](file-access.md).
 
@@ -36,7 +36,7 @@ TL;DR: Changes to BB’s tab-strip markup, file path context, or save conflict s
 
 **Risk:** A file reference without an owning machine or resolvable folder fails rather than silently opening from another host (`locate.ts:1-3`, `locate.ts:110-132`).
 
-**Workaround:** Preserve BB’s opener source identifiers and resolve relative paths beneath their source root (`app.tsx:198-210`, `locate.ts:91-115`).
+**Workaround:** Preserve BB’s opener source identifiers and resolve relative paths beneath their source root (`app.tsx:217-230`, `locate.ts:91-115`).
 
 ### Tab menu reads BB-private markup
 
@@ -58,11 +58,11 @@ TL;DR: Changes to BB’s tab-strip markup, file path context, or save conflict s
 
 ### Rich view normalizes Markdown after edits
 
-**Problem:** Rich mode compares normalized editor body and front matter to their baselines; source mode compares the full source string with the loaded content (`app.tsx:270-277`).
+**Problem:** Rich mode compares normalized editor body and front matter to their baselines; source mode compares the full source string with the loaded content (`app.tsx:274-282`).
 
-**Risk:** A rich edit is serialized from front matter, body, and the detected line ending, so its formatting can differ from the loaded source. Merely opening does not mark the document dirty (`app.tsx:270-278`, `frontmatter.ts:16-20`).
+**Risk:** A rich edit is serialized from front matter, body, and the detected line ending, so its formatting can differ from the loaded source. Merely opening does not mark the document dirty (`app.tsx:274-282`, `frontmatter.ts:16-20`).
 
-**Workaround:** Use source mode when exact Markdown formatting is the editing target (`app.tsx:410-433`).
+**Workaround:** Use source mode when exact Markdown formatting is the editing target (`app.tsx:538-561`).
 
 ## Low
 

@@ -2,7 +2,7 @@
 title: Markdown file access
 type: component
 created: 2026-10-11
-updated: 2026-10-18
+updated: 2026-11-16
 status: active
 confidence: high
 tags: [files, rpc, bb-plugin]
@@ -20,17 +20,17 @@ TL;DR: The frontend sends a BB opener source and path to four typed RPC operatio
 
 ## Purpose
 
-The server plugin advertises the `markdown-pro` skill and registers `open`, `stat`, `assetBase`, and `save` in BB RPC (`server.ts:65-78`). The app converts BB’s file-opener context into this contract and displays the returned file (`app.tsx:193-218`).
+The server plugin advertises the `markdown-pro` skill and registers `open`, `stat`, `assetBase`, and `save` in BB RPC (`server.ts:65-78`). The app converts BB’s file-opener context into this contract and displays the returned file (`app.tsx:201-230`).
 
 ## How it works
 
-1. `MarkdownFileOpener` sends path, locale, source kind, thread, environment, project, and optional host identifiers (`app.tsx:193-212`).
+1. `MarkdownFileOpener` sends path, locale, source kind, thread, environment, project, and optional host identifiers (`app.tsx:201-230`).
 2. `locate` resolves that source to a host and absolute path; relative workspace paths are joined under the selected root, absolute workspace paths pass through directly, and host paths must be absolute (`locate.ts:91-132`).
 3. `open` reads UTF-8 content from that host and returns content, SHA-256, modification time, host identity, absolute path, and root path (`server.ts:77-95`).
 4. `stat` reads the file to probe its current hash and maps not-found errors to `{exists:false}` (`server.ts:97-106`).
 5. `assetBase` requests a one-hour preview URL rooted at the document root for relative image assets (`server.ts:108-112`).
 6. `save` calls BB file write with the expected hash; a changed file returns `conflict`, while a successful write returns its new hash (`server.ts:114-122`).
-7. While the document is open, the app periodically polls `stat` when the page is visible and no save is running. A changed hash sets the external-change state when local content is dirty; otherwise the app reloads the file (`app.tsx:412-427`).
+7. While the document is open, the app periodically polls `stat` when the page is visible and no save is running. A changed hash sets the external-change state when local content is dirty; otherwise the app reloads the file (`app.tsx:416-431`).
 
 | Source kind | Resolution | Boundary and failure |
 |---|---|---|
@@ -45,7 +45,7 @@ The server plugin advertises the `markdown-pro` skill and registers `open`, `sta
 - Save uses `expectedSha256` for compare-and-swap; a conflict is a normal discriminated result, not a successful write (`server.ts:44-49`, `server.ts:114-122`).
 - A save with `expectedSha256: null` asks BB to create parent directories; non-null hashes do not (`server.ts:114-118`).
 - `within` resolves a relative candidate and rejects lexical `..` escapes outside the supplied root (`locate.ts:48-56`). Workspace source resolution calls it for relative paths but accepts an absolute path directly (`locate.ts:112-115`).
-- Relative file links resolve against the document path and remain within the associated root; URL and anchor links take separate navigation paths (`app.tsx:435-452`, `links.ts:47-88`).
+- Relative file links resolve against the document path and remain within the associated root; URL and anchor links take separate navigation paths (`app.tsx:569-587`, `links.ts:47-88`).
 
 ## Public API or commands
 
@@ -64,8 +64,8 @@ The server plugin advertises the `markdown-pro` skill and registers `open`, `sta
 |---|---|
 | File not found during open | Server translates common not-found messages into a localized error naming host and path (`server.ts:53-63`, `server.ts:81-86`). |
 | Host unavailable | Server translates offline/unreachable messages into a localized error (`server.ts:53-63`). |
-| File changed after load | Save returns `conflict`; the app sets conflict state and does not replace the current content (`server.ts:44-49`, `app.tsx:327-331`). |
-| File removed while editing | The app checks existence after save failure and marks the document missing; a later save can use a null expected hash (`app.tsx:340-348`, `app.tsx:322-327`). |
+| File changed after load | Save returns `conflict`; the app sets conflict state and does not replace the current content (`server.ts:44-49`, `app.tsx:367-371`). |
+| File removed while editing | The app checks existence after save failure and marks the document missing; a later save can use a null expected hash (`app.tsx:380-386`, `app.tsx:362-366`). |
 | Invalid path or unknown owner | `locate` throws `LocateError` for traversal, missing environment, relative host path, or unresolved host (`locate.ts:43-56`, `locate.ts:91-132`). |
 
 ## Gotchas
