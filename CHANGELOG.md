@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.1.10 — 2026-11-29
 
-- Add an `agentSkill` setting to turn off the Markdown PRO agent skill and its instructions while keeping the rich editor available.
+- Resolve Windows drive and UNC paths across file links, directory trees, and image previews, including remote Windows hosts on POSIX servers ([#3](https://github.com/VKirill/bb-plugin-md-editor/pull/3), thanks @fzrx-ego).
+- Scope image preview roots to the document's owning project and host ([#4](https://github.com/VKirill/bb-plugin-md-editor/pull/4), thanks @fzrx-ego).
+- Offer BB's standard preview from the actions menu with an **Edit** action to return to Markdown PRO ([#5](https://github.com/VKirill/bb-plugin-md-editor/pull/5), thanks @fzrx-ego).
+- Refresh mounted image sources when the asynchronous preview URL arrives and ignore stale responses ([#6](https://github.com/VKirill/bb-plugin-md-editor/pull/6), thanks @fzrx-ego).
+- Add an `agentSkill` setting to turn off the Markdown PRO agent skill and its instructions while keeping the rich editor available ([#7](https://github.com/VKirill/bb-plugin-md-editor/pull/7), thanks @JazzShapka).
 
 ## 0.1.9 — 2026-11-13
 

@@ -1,0 +1,36 @@
+name: Own runners
+# Full suite on the maintainer's machines (Linux, macOS, Windows). No pull_request trigger:
+# code from forks never reaches them. Runs only in VKirill/bb-plugin-md-editor, where the runners are
+# registered; resource limits live in each runner's service.
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: own-runners-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Own (${{ matrix.os }})
+    if: github.repository == 'VKirill/bb-plugin-md-editor'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [linux-ci, macos-ci, windows-ci]
+    runs-on: [self-hosted, '${{ matrix.os }}']
+    timeout-minutes: 20
+    env:
+      BB_TELEMETRY: 'false'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: node -v
+      - run: npm ci --include=dev --no-audit --no-fund --fetch-retries=5
+      - run: npm run typecheck
+      - run: npm test
