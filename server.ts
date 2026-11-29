@@ -62,17 +62,33 @@ function describe(error: unknown, hostName: string, absPath: string, lang: Lang)
   return new Error(message);
 }
 
+export function agentConfiguration(agentSkill: boolean) {
+  if (!agentSkill) return { tools: [], skills: [] };
+  return {
+    tools: [],
+    skills: ["markdown-pro"],
+    instructions:
+      "When you create or substantially rewrite a Markdown (.md) file for the user, follow the markdown-pro skill: callouts, collapsible details, Mermaid, LaTeX, task lists, status tables, directory trees, ASCII box maps (`┌─┐` / `↓`), YAML front matter, and paired HTML template comments (`<!-- name:start -->` … `<!-- name:end -->`) render as a formatted, editable document in BB's Markdown PRO editor.",
+  };
+}
+
 export default function plugin(bb: BbPluginApi) {
   const sdk = bb.sdk as unknown as LocateSdk;
   const hostName = async (hostId: string) =>
     (await bb.sdk.hosts.get({ hostId }).catch(() => null))?.name || hostId;
 
-  bb.agents.configure(() => ({
-    tools: [],
-    skills: ["markdown-pro"],
-    instructions:
-      "When you create or substantially rewrite a Markdown (.md) file for the user, follow the markdown-pro skill: callouts, collapsible details, Mermaid, LaTeX, task lists, status tables, directory trees, ASCII box maps (`┌─┐` / `↓`), YAML front matter, and paired HTML template comments (`<!-- name:start -->` … `<!-- name:end -->`) render as a formatted, editable document in BB's Markdown PRO editor.",
-  }));
+  const settings = bb.settings.define({
+    agentSkill: {
+      type: "boolean",
+      label: "Markdown PRO agent skill",
+      description: "Give agents the markdown-pro skill and its Markdown authoring instructions.",
+      default: true,
+    },
+  });
+  let agentSkill = true;
+  settings.get().then((current) => { agentSkill = current.agentSkill; });
+  settings.onChange((next) => { agentSkill = next.agentSkill; });
+  bb.agents.configure(() => agentConfiguration(agentSkill));
 
   bb.rpc.register(rpcContract, {
     open: async ({ source, path, locale = "en" }) => {
