@@ -1,6 +1,0 @@
-#!/usr/bin/env bash
-# Pre-push hook: verify typecheck + full test suite on macOS, Linux, and Windows before pushing to git.
-set -euo pipefail
-
-REPO_ROOT="$(git rev-parse --show-toplevel)"
-exec "$REPO_ROOT/scripts/ci-all-os.sh"

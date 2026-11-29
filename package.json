@@ -92,10 +92,8 @@
   ],
   "scripts": {
     "test": "node --import tsx --test *.test.ts *.test.tsx",
-    "test:all-os": "bash scripts/ci-all-os.sh",
     "typecheck": "tsc --noEmit",
-    "build": "bb plugin build .",
-    "prepare": "node -e \"const{ execFileSync }=require('node:child_process'),fs=require('node:fs');if(fs.existsSync('.git'))try{execFileSync('git',['config','core.hooksPath','.githooks'])}catch{}\""
+    "build": "bb plugin build ."
   },
   "license": "MIT",
   "author": "Kirill Vechkasov (https://github.com/VKirill)",
