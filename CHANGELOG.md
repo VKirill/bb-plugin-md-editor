@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add an `agentSkill` setting to turn off the Markdown PRO agent skill and its instructions while keeping the rich editor available.
+
 ## 0.1.9 — 2026-11-13
 
 - Keep the scroll position when switching between chats.

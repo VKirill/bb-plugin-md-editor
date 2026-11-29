@@ -10,6 +10,16 @@ bb plugin install https://github.com/VKirill/bb-plugin-md-editor.git
 
 BB 0.43 or later is required. The plugin registers `.md`, `.markdown`, and `.mdx` file openers.
 
+## Settings
+
+`agentSkill` is enabled by default. It gives agents the `markdown-pro` skill and instructions for writing formatted Markdown. The following command turns both off for new agent sessions. You can still open and edit files in the rich editor.
+
+```sh
+bb plugin config md-editor set agentSkill false
+```
+
+The composer’s `/` menu may still list the skill after you turn it off. BB tracks this limitation in [get-bb/bb#5215](https://github.com/get-bb/bb/issues/5215).
+
 ## Font size
 
 Use **Font size** in the actions menu to adjust typography. See [Markdown editing](docs/editor.md#how-it-works) for the setting’s range, persistence, and fallback behavior.
