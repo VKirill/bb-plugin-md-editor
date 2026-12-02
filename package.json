@@ -93,7 +93,8 @@
   "scripts": {
     "test": "node --import tsx --test *.test.ts *.test.tsx",
     "typecheck": "tsc --noEmit",
-    "build": "bb plugin build ."
+    "build": "bb plugin build .",
+    "test:artifacts": "node --test scripts/artifacts.test.mjs"
   },
   "license": "MIT",
   "author": "Kirill Vechkasov (https://github.com/VKirill)",
