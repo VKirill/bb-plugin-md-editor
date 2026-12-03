@@ -6,7 +6,7 @@ import { createRoot } from "react-dom/client";
 import type { Editor } from "@tiptap/core";
 
 const dom = new JSDOM("<!doctype html><html lang='en'><body></body></html>", { url: "https://bb.test", pretendToBeVisual: true });
-for (const key of ["window", "Window", "document", "navigator", "HTMLElement", "HTMLInputElement", "HTMLTextAreaElement", "Element", "Node", "Text", "DOMParser", "MutationObserver", "KeyboardEvent", "MouseEvent", "Event", "CustomEvent", "getComputedStyle", "localStorage"] as const) {
+for (const key of ["window", "Window", "document", "navigator", "HTMLElement", "HTMLImageElement", "HTMLInputElement", "HTMLTextAreaElement", "Element", "Node", "Text", "DOMParser", "MutationObserver", "KeyboardEvent", "MouseEvent", "Event", "CustomEvent", "getComputedStyle", "localStorage"] as const) {
   Object.defineProperty(globalThis, key, { configurable: true, value: dom.window[key] });
 }
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true, requestAnimationFrame: dom.window.requestAnimationFrame.bind(dom.window), cancelAnimationFrame: dom.window.cancelAnimationFrame.bind(dom.window) });
@@ -47,6 +47,56 @@ async function flush() { await act(async () => { await new Promise(resolve => se
 function host() { const el = document.createElement("div"); document.body.append(el); return { el, root: createRoot(el) }; }
 async function click(el: Element | null) { assert.ok(el); await act(async () => { el.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true })); }); await flush(); }
 function button(el: Element, label: string) { return Array.from(el.querySelectorAll("button")).find(b => b.textContent?.trim() === label) ?? null; }
+
+test("standalone and inline images survive context menu, autosave and View", async () => {
+  const { el, root } = host();
+  const previousContent = loaded.content;
+  const previousAutosave = localStorage.getItem("md-editor:autosave");
+  const fixture = '# Demo\n\n![Example](image.png "Title")\n\nText ![Badge](badge.png) stays inline.\n\n- [ ] Pending\n';
+  const beforeWrites = writes.length;
+  loaded.content = fixture;
+  localStorage.removeItem("md-editor:autosave");
+  const props = { path: "read.md", source: { kind: "host", experimental_hostId: "host", threadId: null, environmentId: null, projectId: null }, experimental_lineRange: null, Original: () => createElement("p", null, "Host fallback") };
+  try {
+    await act(async () => root.render(createElement(Opener, props)));
+    await flush();
+    await click(button(el, t("editShort")));
+    const prose = el.querySelector<HTMLElement & { editor?: Editor }>(".mdpro-prose");
+    const editor = prose?.editor;
+    assert.ok(editor);
+    editor.state.doc.check();
+    assert.equal(editor.getMarkdown().trimEnd(), fixture.trimEnd());
+    assert.ok(prose?.querySelector('p > img[alt="Example"]'));
+    assert.ok(prose?.querySelector('p > img[alt="Badge"]'));
+    assert.equal(writes.length, beforeWrites, "opening and entering Edit must not save");
+
+    const heading = prose?.querySelector("h1");
+    assert.ok(heading);
+    editor.view.posAtCoords = () => ({ pos: 2, inside: 0 }); // jsdom does not lay out text.
+    await act(async () => { heading.dispatchEvent(new dom.window.MouseEvent("contextmenu", { bubbles: true, cancelable: true })); });
+    assert.ok(button(el, t("ctxCopyReference")));
+    assert.equal(editor.state.selection.from, 2);
+    await act(async () => { editor.view.dispatch(editor.state.tr.insertText("Updated Demo", 1, 5)); });
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 1700)); });
+    assert.equal(writes.length, beforeWrites + 1);
+    const write = writes.at(-1) as { content: string; expectedSha256: string };
+    assert.equal(write.expectedSha256, "baseline");
+    assert.equal(write.content.trimEnd(), fixture.replace("# Demo", "# Updated Demo").trimEnd());
+
+    await click(button(el, t("formattedShort")));
+    assert.equal(el.querySelector(".mdpro-prose"), prose);
+    assert.equal(prose?.getAttribute("contenteditable"), "false");
+    assert.equal(heading.textContent, "Updated Demo");
+    assert.equal(el.querySelector(".mdpro-ctx-root"), null);
+  } finally {
+    await act(async () => root.unmount());
+    el.remove();
+    loaded.content = previousContent;
+    writes.splice(beforeWrites);
+    if (previousAutosave === null) localStorage.removeItem("md-editor:autosave");
+    else localStorage.setItem("md-editor:autosave", previousAutosave);
+  }
+});
 
 test("images already mounted are refreshed when the preview URL arrives", async () => {
   const { el, root } = host();

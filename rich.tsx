@@ -9,6 +9,7 @@ import StarterKit from "@tiptap/starter-kit";
 import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
 import { common, createLowlight } from "lowlight";
 import Image from "@tiptap/extension-image";
+import Paragraph from "@tiptap/extension-paragraph";
 import { TableKit } from "@tiptap/extension-table";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { Placeholder } from "@tiptap/extensions";
@@ -48,6 +49,17 @@ import { EditorEditableContext } from "./hooks/editor-editable";
 // ---------------------------------------------------------------- code
 
 installMinimalEscaping(MarkdownManager as any);
+
+const RichParagraph = Paragraph.extend({
+  parseMarkdown(this: { parent: NonNullable<typeof Paragraph.config.parseMarkdown> }, token, helpers) {
+    const tokens = token.tokens ?? [];
+    // Tiptap unwraps lone images as blocks, but this editor uses inline images.
+    if (tokens.length === 1 && tokens[0].type === "image") {
+      return helpers.createNode("paragraph", undefined, helpers.parseInline(tokens));
+    }
+    return this.parent(token, helpers);
+  },
+});
 
 const lowlight = createLowlight(common);
 
@@ -489,9 +501,11 @@ export function RichMarkdownEditor(props: RichEditorProps) {
     extensions: [
       StarterKit.configure({
         codeBlock: false,
+        paragraph: false,
         link: { openOnClick: false, autolink: true, linkOnPaste: true, enableClickSelection: false,
           isAllowedUri: (url, context) => isWindowsPath(url) || context.defaultValidate(url) },
       }),
+      RichParagraph,
       RichCodeBlock,
       imageExtension(props.resolveAsset),
       TableKit.configure({ table: { resizable: false } }),
