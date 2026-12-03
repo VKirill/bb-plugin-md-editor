@@ -1,6 +1,6 @@
 # Markdown PRO for BB
 
-Markdown PRO is a BB plugin that opens Markdown files in a formatted editor and saves changes to the file’s owning machine. It supports source editing, rich Markdown blocks, diagrams, and quoting selected text into chat.
+Markdown PRO is a BB plugin that opens Markdown files in a formatted editor and saves changes to the file’s owning machine. It supports source editing, rich Markdown blocks, diagrams, and quoting selected text into chat. Markdown images work on their own line or within a paragraph.
 
 ## Quick start
 
