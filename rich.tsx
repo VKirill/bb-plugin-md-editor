@@ -66,7 +66,7 @@ function detectLanguage(code: string): string | null {
 let mermaidReady: Promise<typeof import("mermaid").default> | null = null;
 let mermaidSeq = 0;
 function loadMermaid() {
-  mermaidReady ??= import("mermaid").then((module) => module.default);
+  mermaidReady ??= import("./mermaid-loader").then((module) => module.default);
   return mermaidReady;
 }
 function isDark() {
