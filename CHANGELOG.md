@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.11 — 2026-12-03
+
+- Fix installation on BB 0.51.0 while keeping Mermaid diagrams lazy-loaded ([#9](https://github.com/VKirill/bb-plugin-md-editor/pull/9), thanks @fzrx-ego).
+- Check that the bundle only imports JavaScript files that BB will serve.
+
 ## 0.1.10 — 2026-11-29
 
 - Resolve Windows drive and UNC paths across file links, directory trees, and image previews, including remote Windows hosts on POSIX servers ([#3](https://github.com/VKirill/bb-plugin-md-editor/pull/3), thanks @fzrx-ego).

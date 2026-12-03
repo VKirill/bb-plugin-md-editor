@@ -52,6 +52,7 @@ npm install
 npm test
 npm run typecheck
 npm run build
+npm run test:artifacts # Check emitted app files after the build.
 bb plugin install . --yes
 ```
 
