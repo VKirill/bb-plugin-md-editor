@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.12 — 2026-12-03
+
+- Fix context menus, autosave, and switching to View in documents with a standalone Markdown image. Images within text stay inline ([#8](https://github.com/VKirill/bb-plugin-md-editor/issues/8), thanks @Kromeshn).
+
 ## 0.1.11 — 2026-12-03
 
 - Fix installation on BB 0.51.0 while keeping Mermaid diagrams lazy-loaded ([#9](https://github.com/VKirill/bb-plugin-md-editor/pull/9), thanks @fzrx-ego).
