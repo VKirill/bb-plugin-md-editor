@@ -1,0 +1,10 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    uses: VKirill/bb-plugin-repo-pulse/.github/workflows/plugin-ci.yml@main
