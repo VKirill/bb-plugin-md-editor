@@ -8,3 +8,5 @@ on:
 jobs:
   check:
     uses: VKirill/bb-plugin-repo-pulse/.github/workflows/plugin-ci.yml@main
+    with:
+      bb_app_version: '0.51.0'
