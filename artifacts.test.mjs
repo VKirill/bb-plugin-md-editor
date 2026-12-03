@@ -4,7 +4,7 @@ import { posix } from "node:path";
 import { test } from "node:test";
 import ts from "typescript";
 
-const root = new URL("../", import.meta.url);
+const root = new URL("./", import.meta.url);
 const dist = new URL("dist/", root);
 
 function assertServedImports(file, source, servedFiles) {
